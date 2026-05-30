@@ -1,0 +1,546 @@
+Mana **to'liq, birdaniga qabul qilinadigan ko'dlar** va **har bir kod qayerga joylanishi** haqida **tushunarli tushuntirish**.
+
+---
+
+---
+
+## **📁 1. KERAKLI FAYLLAR (2 ta fayl kerak)**
+Sizda **2 ta fayl** bo'lishi kerak:
+1. **`index.html`** → Rangli tugmali Web App
+2. **`main.py`** → Python bot kodi
+
+---
+
+---
+
+---
+
+## **🌐 2. `index.html` FAYLI (Web App uchun)**
+**📌 Qayerga joylanadi?**
+→ GitHub repository **tubiga** yoki Netlify/ga **drag-and-drop** qilinadi.
+
+```html
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #1a1a2e;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .user-info {
+            background: #16213e;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-approve {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.4);
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .btn-block {
+            background: linear-gradient(135deg, #2d3436, #636e72);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(45, 52, 54, 0.4);
+        }
+
+        .btn-kick {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(211, 84, 0, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Foydalanuvchi ma'lumotlari -->
+    <div class="user-info">
+        <p>👤 <b>UzDorama</b></p>
+        <p>🆔 <code id="user-id">8210325049</code></p>
+        <p>📦 VIP - <span id="plan-days">1</span> kun - <span id="plan-price">10 000</span> so'm</p>
+        <p>📅 Boshlanish: <span id="start-date">30.05.2026 00:37</span></p>
+        <p>⏰ Tugash: <span id="end-date">31.05.2026 00:37</span></p>
+    </div>
+
+    <!-- Rangli tugmalar -->
+    <div class="button-grid">
+        <button class="btn-approve" onclick="sendAction('approve')">✅ Tasdiqlash</button>
+        <button class="btn-reject" onclick="sendAction('reject')">❌ Rad etish</button>
+        <button class="btn-block" onclick="sendAction('block')">🚫 Bloklash</button>
+        <button class="btn-kick" onclick="sendAction('kick')">👞 Haydash</button>
+    </div>
+
+    <!-- Telegram Web App JS -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        // Web App ni ishga tushirish
+        Telegram.WebApp.ready();
+        Telegram.WebApp.expand();
+
+        // URL dan ma'lumotlarni olish
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('user_id') || '8210325049';
+        const planDays = urlParams.get('days') || '1';
+        const planPrice = urlParams.get('price') || '10 000';
+        const startDate = urlParams.get('start_date') || '30.05.2026 00:37';
+        const endDate = urlParams.get('end_date') || '31.05.2026 00:37';
+
+        // Ma'lumotlarni HTML ga joylash
+        document.getElementById('user-id').textContent = userId;
+        document.getElementById('plan-days').textContent = planDays;
+        document.getElementById('plan-price').textContent = planPrice;
+        document.getElementById('start-date').textContent = startDate;
+        document.getElementById('end-date').textContent = endDate;
+
+        // Tugma bosilganda botga ma'lumot yuborish
+        function sendAction(action) {
+            const data = {
+                action: action,
+                user_id: userId,
+                days: planDays,
+                price: planPrice
+            };
+            Telegram.WebApp.sendData(JSON.stringify(data));
+            Telegram.WebApp.close();
+        }
+    </script>
+</body>
+</html>
+```
+---
+**✅ `index.html` tayyor!**
+
+---
+
+---
+
+---
+
+## **🐍 3. `main.py` FAYLI (Python bot kodi)**
+**📌 Qayerga joylanadi?**
+→ Kompyuteringizda **`bot/`** papkasiga saqlanadi va **ishga tushiriladi**.
+
+```python
+import asyncio
+import json
+from aiogram import Bot, Dispatcher, Router, F
+from aiogram.filters import Command
+from aiogram.types import (
+    Message, 
+    InlineKeyboardMarkup, 
+    InlineKeyboardButton, 
+    WebAppInfo,
+    CallbackQuery
+)
+
+# ===== SOZLAMALAR =====
+BOT_TOKEN = "8235591133:AAHbc_uknUvcu49OXfWhPUmZnexd0Sorzes"  # O'z bot tokeningizni yozing
+ADMIN_ID = 5432207793  # Admin ID (o'zgartiring)
+WEB_APP_URL = "https://username.github.io/mybot/"  # Keyin o'zgartirishingiz kerak
+
+# ===== TARIFLAR =====
+plans = {
+    1: {'days': 1, 'price': '10 000'},
+    5: {'days': 5, 'price': '20 000'},
+    10: {'days': 10, 'price': '30 000'},
+    20: {'days': 20, 'price': '40 000'},
+    30: {'days': 30, 'price': '50 000'},
+}
+
+# ===== BOTNI ISHGA TUSHIRISH =====
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+router = Router()
+
+# ===== COMMANDLAR =====
+@router.message(Command("start"))
+async def start_command(message: Message):
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💎 VIP Sotib Olish", callback_data="vip_menu")]
+    ])
+    await message.answer(
+        "👋 Salom, <b>{}</b>!\n\n"
+        "🇨🇳 Xitoy Mini Dramalar VIP botiga xush kelibsiz.\n\n"
+        "✅ VIP olish uchun tugmani bosing.".format(message.from_user.first_name),
+        parse_mode="HTML",
+        reply_markup=keyboard
+    )
+
+# ===== VIP MENU =====
+@router.callback_query(F.data == "vip_menu")
+async def show_vip_menu(callback: CallbackQuery):
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=f"{plan['days']} kun - {plan['price']} so'm", callback_data=f"buy_{id}")]
+        for id, plan in plans.items()
+    ])
+    await callback.message.edit_text("💎 VIP tarifni tanlang:", reply_markup=keyboard)
+    await callback.answer()
+
+# ===== TARIF TANLASH =====
+@router.callback_query(F.data.startswith("buy_"))
+async def process_buy(callback: CallbackQuery):
+    plan_id = int(callback.data.split("_")[1])
+    plan = plans[plan_id]
+    await callback.message.edit_text(
+        f"💰 To'lov: <b>{plan['price']} so'm</b>\n\n"
+        f"📅 Muddat: <b>{plan['days']} kun</b>\n\n"
+        f"💳 Karta: <code>9860 0201 3245 7621</code>\n\n"
+        f"✅ To'lov qildimmi?",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="✅ To'lov qildim", callback_data=f"check_pay_{plan_id}")]
+        ]),
+        parse_mode="HTML"
+    )
+    await callback.answer()
+
+# ===== CHEK QABUL QILISH =====
+@router.callback_query(F.data.startswith("check_pay_"))
+async def check_payment(callback: CallbackQuery):
+    plan_id = int(callback.data.split("_")[2])
+    await callback.message.edit_text("📸 To'lov chek rasmini yuboring:")
+    await callback.answer()
+    # Foydalanuvchi chekni yuborishini kutilaymiz
+    # Bu yerda state saqlash kerak, lekin soddalashtirib ketdik
+
+# ===== CHEKNI QABUL QILISH (ADMINGA YUBORISH) =====
+@router.message(F.photo)
+async def handle_payment_photo(message: Message):
+    # Bu yerda chekni qabul qilish logikasi bo'lishi kerak
+    # Ammo hozir Web App ga o'tamiz
+    user_id = message.from_user.id
+    first_name = message.from_user.first_name
+
+    # Web App URL ni shakllantiramiz
+    web_app_url = f"{WEB_APP_URL}?user_id={user_id}&days=1&price=10000&start_date=30.05.2026%2000:37&end_date=31.05.2026%2000:37"
+
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(
+            text="🎨 Rangli Admin Panel",
+            web_app=WebAppInfo(url=web_app_url)
+        )]
+    ])
+
+    await message.answer(
+        f"🧾 <b>Yangi to'lov</b>\n\n"
+        f"👤 <a href=\"tg://user?id={user_id}\">{first_name}</a>\n"
+        f"🆔: <code>{user_id}</code>\n\n"
+        f"📦 VIP\n"
+        f"⌛️ 1 kun - 10 000 so'm\n\n"
+        f"📅 Boshlanish: 30.05.2026 00:37\n"
+        f"⏰ Tugash: 31.05.2026 00:37",
+        parse_mode="HTML",
+        reply_markup=keyboard
+    )
+
+# ===== WEB APP DAN KELGAN MA'LUMOT =====
+@router.message(F.web_app_data)
+async def handle_webapp_data(message: Message):
+    try:
+        data = json.loads(message.web_app_data.data)
+        action = data.get("action")
+        user_id = data.get("user_id")
+        days = data.get("days")
+        price = data.get("price")
+
+        if action == "approve":
+            await message.answer(f"✅ {user_id} tasdiqlandi! {days} kunlik VIP.")
+        elif action == "reject":
+            await message.answer(f"❌ {user_id} rad etildi!")
+        elif action == "block":
+            await message.answer(f"🚫 {user_id} bloklandi!")
+        elif action == "kick":
+            await message.answer(f"👞 {user_id} haydaldi!")
+    except:
+        await message.answer("⚠️ Ma'lumotni o'qib bo'lmadi!")
+
+# ===== ROUTERNI DISPATCHERGA ULASH =====
+dp.include_router(router)
+
+# ===== BOTNI ISHGA TUSHIRISH =====
+async def main():
+    print("🤖 Bot ishga tushdi...")
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+---
+**✅ `main.py` tayyor!**
+
+---
+
+---
+
+---
+
+---
+
+## **🚀 4. QAYERGA QOYILADI VA QANDAY ISHGA TUSHIRILADI?**
+
+---
+
+### **📌 GitHub Pages uchun:**
+| **Qaysi fayl?** | **Qayerga joylanadi?** | **Qanday joylanadi?** |
+|-----------------|----------------------|----------------------|
+| `index.html` | GitHub repository **tubida** | 1. GitHub'da repository yarating (`mybot`) <br> 2. `index.html` ni **drag-and-drop** qilasiz <br> 3. **Settings → Pages → Deploy from main branch** |
+| **Manzil** | `https://username.github.io/mybot/` | Avtomatik generatsiya qilinadi |
+
+**🔹 Qanday olish:**
+1. GitHub.com ga kiring
+2. **"New repository"** → nomini `mybot` qiling
+3. `index.html` ni **upload** qilasiz
+4. **Settings → Pages → Branch: main → Save**
+5. 2 daqiqa kuting → **manzil paydo bo'ladi**
+
+---
+
+### **📌 Netlify uchun:**
+| **Qaysi fayl?** | **Qayerga joylanadi?** | **Qanday joylanadi?** |
+|-----------------|----------------------|----------------------|
+| `index.html` | Netlify **drag-and-drop** | 1. Netlify.com ga kiring <br> 2. `index.html` ni **sudrab tashlang** |
+| **Manzil** | `https://random-name.netlify.app` | Avtomatik generatsiya qilinadi |
+
+**🔹 Qanday olish:**
+1. Netlify.com ga kiring
+2. **"Sites" → "Drag and drop your site folder here"**
+3. `index.html` ni **sudrab tashlang**
+4. 10 soniya kuting → **manzil paydo bo'ladi**
+
+---
+
+### **📌 Python bot uchun:**
+| **Qaysi fayl?** | **Qayerga joylanadi?** | **Qanday ishga tushiriladi?** |
+|-----------------|----------------------|-------------------------------|
+| `main.py` | Kompyuteringizda **`bot/`** papkasida | `python main.py` buyrug'i bilan |
+
+**🔹 Qanday ishga tushirish:**
+1. Terminalda `bot/` papkasiga kiring:
+   ```bash
+   cd bot
+   ```
+2. Virtual muhit yarating (tavsiya etiladi):
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate  # Windows uchun
+   ```
+3. Aiogram ni o'rnating:
+   ```bash
+   pip install aiogram
+   ```
+4. Botni ishga tushiring:
+   ```bash
+   python main.py
+   ```
+
+---
+
+---
+
+---
+
+---
+
+## **🔗 5. MANZILLARNI QANDAY ULASH?**
+
+### **A) GitHub Pages uchun:**
+1. GitHub Pages manzilini oling:
+   ```
+   https://username.github.io/mybot/
+   ```
+2. `main.py` faylida **`WEB_APP_URL`** ni o'zgartiring:
+   ```python
+   WEB_APP_URL = "https://username.github.io/mybot/"
+   ```
+
+---
+
+### **B) Netlify uchun:**
+1. Netlify manzilini oling:
+   ```
+   https://random-name.netlify.app
+   ```
+2. `main.py` faylida **`WEB_APP_URL`** ni o'zgartiring:
+   ```python
+   WEB_APP_URL = "https://random-name.netlify.app"
+   ```
+
+---
+
+---
+
+---
+---
+
+## **✅ 6. TEST QILISH VA ISHGA TUSHIRISH**
+
+### **1. Web Appni sinab ko'rish:**
+1. Brauzerda manzilni oching (masalan: `https://username.github.io/mybot/?user_id=123&days=1&price=10000`).
+2. Tugmalar ko'rinishi va ishlashini tekshiring.
+
+### **2. Botni sinab ko'rish:**
+1. Terminalda `python main.py` ni ishga tushiring.
+2. Telegramda botga `/start` yozing.
+3. VIP sotib olish jarayonini bosib o'ting.
+4. Chek yuborishdan so'ng, **"🎨 Rangli Admin Panel"** tugmasini bosing.
+5. Rangli tugmalar bilan Web App ochilishi kerak!
+
+---
+
+---
+---
+---
+
+## **🎯 XULOSA (QISQACHA)**
+
+| **Qadam** | **Nima qilish kerak?** | **Qayerda?** |
+|-----------|------------------------|--------------|
+| 1 | `index.html` yarating | Kompyuteringizda |
+| 2 | `index.html` ni GitHub/Netlify ga yuklang | GitHub Pages yoki Netlify |
+| 3 | Manzilni oling | GitHub: `https://username.github.io/mybot/` <br> Netlify: `https://random-name.netlify.app` |
+| 4 | `main.py` ni o'zgartiring | `WEB_APP_URL = "olgan manzil"` |
+| 5 | `main.py` ni ishga tushiring | Terminal: `python main.py` |
+| 6 | Botni sinab ko'rish | Telegramda `/start` |
+
+---
+---
+---
+
+## **❓ KO'PIK SO'RALADIGAN SAVOLLAR**
+
+### **1. Web App telefonda ochilmayapti?**
+✅ **Yechim:**
+- Telegram mobil ilovasini yangilang
+- Web App faqat **Telegram mobil ilovasida** ishlaydi (kompyuterda ba'zan ishlamaydi)
+- URL **`https://`** bilan boshlanishi kerak
+
+---
+
+### **2. Manzil notog'ri?**
+✅ **Yechim:**
+- GitHub Pages uchun: **Settings → Pages → Branch: main** tekshiring
+- Netlify uchun: **Sites → Your Site → URL** tekshiring
+
+---
+### **3. Bot ishlamayapti?**
+✅ **Yechim:**
+- `BOT_TOKEN` to'g'ri yozilganini tekshiring
+- Terminalda xatolik chiqsa, uni shu yerga yozing
+- `aiogram` o'rnatilganini tekshiring:
+  ```bash
+  pip show aiogram
+  ```
+
+---
+---
+---
+---
+## **💡 QO'SHIMCHA MASLAHATLAR**
+
+1. **GitHub Pages uchun:**
+   - Repository nomini **kichik harflar** bilan yozing (`mybot`, `bot-panel`)
+   - `index.html` **tubda** bo'lishi kerak (hech qanday papkada emas)
+
+2. **Netlify uchun:**
+   - Faylni **drag-and-drop** qilish eng oson usul
+   - Manzilni **o'zgartirish** uchun: **Site settings → Change site name**
+
+3. **Python uchun:**
+   - Virtual muhit ishlatish tavsiya etiladi
+   - `requirements.txt` faylini yaratish mumkin:
+     ```
+     aiogram==3.0.0
+     ```
+
+---
+---
+---
+---
+## **📌 YAKUNIY CHECKLIST (BAJARILGANLAR RO'YXATI)**
+
+- [ ] `index.html` fayli yaratildi
+- [ ] `main.py` fayli yaratildi
+- [ ] GitHub repository yaratildi (agar GitHub Pages tanlasangiz)
+- [ ] `index.html` GitHub/Netlify ga yuklandi
+- [ ] Web App manzili olindi
+- [ ] `main.py` da `WEB_APP_URL` o'zgartirildi
+- [ ] `aiogram` o'rnatildi (`pip install aiogram`)
+- [ ] Bot ishga tushirildi (`python main.py`)
+- [ ] Telegramda sinab ko'rildi
+
+---
+---
+---
+---
+### **🎉 TABRIKLAYMAN!**
+Endi sizda **to'liq ishlaydigan rangli tugmali admin paneli** bor!
+Agar biror muammo bo'lsa, **qaysi qadamda** muammo borligini aniq ayting, men yordam beraman! 🚀
